@@ -35,7 +35,7 @@ function render() {
   $("explain").textContent = r.raw < 0 ? "현재 비용 조건에서는 목표 마진을 달성할 수 없습니다." :
     "판매가 " + won(s.price) + "에서 목표 마진을 확보하려면 원가를 " + costText + " 이하로 잡으세요. 1688 환산은 원가 상한 ÷ " + s.rate + "입니다.";
   $("advice").textContent = "소싱 참고 · 1688에서는 " + yuanText + " 이하를 기준으로 검토하세요. 별도 수입비용이 있다면 매입가에서 차감해야 합니다.";
-  $("baseline").textContent = "현재 기준 · 수수료 " + s.fee + "% · 배송비 " + won(s.shipping) + " · 목표 마진 " + s.margin + "%";
+  $("baselineText").textContent = "기준 · 수수료 " + s.fee + "% · 배송비 " + won(s.shipping) + " · 마진 " + s.margin + "%";
   $("coupons").innerHTML = [0,10,20].map(d => {
     const p = Math.round(s.price*(1-d/100)), c = calculate(p,s.margin,s);
     return '<div class="card coupon"><h3>'+(d ? "쿠폰 "+d+"%" : "원래 판매가")+'</h3><small>'+won(p)+'</small><strong>'+(c.raw<0?"계산 불가":won(c.cost))+'</strong><p>1688 '+(c.raw<0?"—":yuan(c.cny))+'</p></div>';
@@ -65,10 +65,59 @@ function defaults(empty) {
   const values={price:empty?"":29900,reviews:empty?"":120,fee:10.8,shipping:2800,rate:300,margin:40,budget:100000};
   for (const [k,v] of Object.entries(values)) $(k).value=v;
   $("vat").checked=true;
+  closeEditor();
+  try { localStorage.removeItem("sourcing-settings-v1"); } catch (_) {}
   render();
 }
+const settingFields = [["fee","draftFee"],["shipping","draftShipping"],["margin","draftMargin"]];
+function closeEditor() {
+  $("settingsEditor").hidden=true;
+  $("editSettings").textContent="수정";
+  $("editSettings").setAttribute("aria-expanded","false");
+  $("settingsError").textContent="";
+  for (const [,draft] of settingFields) $(draft).disabled=true;
+}
+try {
+  const stored=JSON.parse(localStorage.getItem("sourcing-settings-v1") || "null");
+  if (stored && Number.isFinite(stored.fee) && stored.fee>=0 && stored.fee<=100 &&
+      Number.isInteger(stored.shipping) && stored.shipping>=0 &&
+      Number.isInteger(stored.margin) && stored.margin>=0 && stored.margin<=99) {
+    for (const [key] of settingFields) $(key).value=stored[key];
+  }
+} catch (_) {}
+$("editSettings").onclick=()=>{
+  if ($("settingsEditor").hidden) {
+    for (const [key,draft] of settingFields) {
+      $(draft).value=$(key).value;
+      $(draft).disabled=false;
+    }
+    $("settingsEditor").hidden=false;
+    $("editSettings").textContent="완료";
+    $("editSettings").setAttribute("aria-expanded","true");
+    $("draftFee").focus();
+  } else {
+    for (const [,draft] of settingFields) {
+      if (!$(draft).value || !$(draft).checkValidity()) {
+        $("settingsError").textContent="각 항목에 올바른 숫자를 입력해 주세요.";
+        $(draft).focus(); return;
+      }
+    }
+    for (const [key,draft] of settingFields) $(key).value=$(draft).value;
+    try { localStorage.setItem("sourcing-settings-v1",JSON.stringify({
+      fee:+$("fee").value,shipping:+$("shipping").value,margin:+$("margin").value
+    })); } catch (_) {}
+    closeEditor(); render();
+    $("editSettings").focus();
+  }
+};
+$("showCriteria").onclick=()=>{
+  $("criteria").open=!$("criteria").open;
+  $("showCriteria").setAttribute("aria-expanded",String($("criteria").open));
+};
+$("criteria").addEventListener("toggle",()=>$("showCriteria").setAttribute("aria-expanded",String($("criteria").open)));
+closeEditor();
 $("calcForm").addEventListener("submit",e=>{e.preventDefault();render();});
-$("calcForm").addEventListener("input",render);
+$("calcForm").addEventListener("input",e=>{if (!settingFields.some(([,draft])=>draft===e.target.id)) render();});
 $("example").onclick=()=>defaults(false);
 $("reset").onclick=()=>{
   defaults(true);

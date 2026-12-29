@@ -21,19 +21,32 @@
           <input id="price" type="number" min="1" step="1" value="29900" required>
           <label for="reviews">리뷰 수 <small>개</small></label>
           <input id="reviews" type="number" min="0" step="1" value="120" required>
-          <details class="settings">
-            <summary>계산 기준 수정</summary>
-            <label for="fee">쿠팡 수수료 <small>%</small></label><input id="fee" type="number" min="0" max="100" step=".1" value="10.8" required>
-            <label for="shipping">국내 입출고·배송비 <small>원</small></label><input id="shipping" type="number" min="0" step="1" value="2800" required>
+          <input id="fee" type="hidden" value="10.8">
+          <input id="shipping" type="hidden" value="2800">
+          <input id="margin" type="hidden" value="40">
+          <button class="primary" type="submit">⚡ 한 번에 계산하기 <span>→</span></button>
+          <div class="actions"><button id="example" type="button">예시 불러오기</button><button id="reset" type="button">입력 초기화</button></div>
+          <div class="baseline">
+            <div id="baselineText"></div>
+            <div class="baseline-actions">
+              <button id="editSettings" type="button" aria-expanded="false" aria-controls="settingsEditor">수정</button>
+              <button id="showCriteria" type="button" aria-expanded="false" aria-controls="criteria">계산 기준</button>
+            </div>
+          </div>
+          <div id="settingsEditor" class="settings-editor" hidden>
+            <div><label for="draftFee">판매 수수료 %</label><input id="draftFee" type="number" min="0" max="100" step=".1"></div>
+            <div><label for="draftShipping">입출고·배송비 원</label><input id="draftShipping" type="number" min="0" step="1"></div>
+            <div><label for="draftMargin">목표 마진율 %</label><input id="draftMargin" type="number" min="0" max="99" step="1"></div>
+            <p id="settingsError" class="settings-error" role="status"></p>
+          </div>
+          <details id="criteria" class="settings">
+            <summary>추가 계산 기준</summary>
             <label for="rate">1688 환산 기준 <small>원 / 위안</small></label><input id="rate" type="number" min="1" step="1" value="300" required>
-            <label for="margin">대표 목표 마진 <small>%</small></label><input id="margin" type="number" min="0" max="99" step="1" value="40" required>
             <label for="budget">소액 테스트 예산 <small>원</small></label><input id="budget" type="number" min="0" step="1" value="100000" required>
             <label class="check"><input id="vat" type="checkbox" checked> 부가세 10% 계산 적용</label>
+            <p class="hint">수수료·입출고비·목표 마진을 반영해 원가 상한을 역산합니다. 광고비와 반품비는 제외됩니다.</p>
           </details>
-          <button class="primary" type="submit">⚡ 한 번에 계산하기 <span>→</span></button>
         </form>
-        <div class="actions"><button id="example" type="button">예시 불러오기</button><button id="reset" type="button">입력 초기화</button></div>
-        <div class="baseline" id="baseline"></div>
       </aside>
       <section class="results" aria-live="polite">
         <div class="section-head"><h2>계산 결과</h2><span class="tag">예상 값</span></div>
